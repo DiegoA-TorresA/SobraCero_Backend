@@ -1,90 +1,75 @@
-# 🌱 SobraCero — Monorepo
+# ⚙️ SobraCero — Backend Oficial (API REST)
 
-> **Marketplace de rescate de alimentos**: ventas con descuento de excedentes y donaciones automáticas para organizaciones sociales.
+> **Marketplace de rescate de alimentos**: API REST en **Spring Boot 4**, **Java 17+ / 21**, **PostgreSQL**, **Flyway**, **JWT** y **Swagger/OpenAPI**, desplegada en **Render** con Docker.
 
-Este repositorio contiene tanto el **Backend** como el **Frontend** de la plataforma SobraCero, estructurado bajo una arquitectura de **Monorepo**.
+* 📘 **Swagger UI (Producción en Render):** [https://sobracero-backend.onrender.com/swagger-ui/index.html](https://sobracero-backend.onrender.com/swagger-ui/index.html)
+* 💚 **Estado de salud (Actuator):** [https://sobracero-backend.onrender.com/actuator/health](https://sobracero-backend.onrender.com/actuator/health)
+* 🌱 **Repositorio del Frontend (Angular 22):** [DiegoA-TorresA/SobraCero_Frontend](https://github.com/DiegoA-TorresA/SobraCero_Frontend)
+* 🌐 **Aplicación Web en vivo (GitHub Pages):** [https://diegoa-torresa.github.io/SobraCero_Frontend/](https://diegoa-torresa.github.io/SobraCero_Frontend/)
 
 ---
 
-## 📁 Estructura del Proyecto
+## 📁 Estructura del Repositorio
 
 ```text
-SobraCero/
-├── sobracero-backend/        # API REST con Java 21, Spring Boot y PostgreSQL
-├── sobracero-frontend/       # Aplicación Web SPA con Angular 22 y TypeScript
-├── .github/                  # Configuración de GitHub (CODEOWNERS y plantillas de PR)
-└── README.md                 # Documentación general del monorepo
+SobraCero_Backend/
+├── sobracero-backend/          # Proyecto Spring Boot (Root Directory configurado en Render)
+│   ├── src/main/java/          # Módulos: autenticacion, comercios, ofertas, reservas, donaciones, organizaciones, impacto, prediccion, notificaciones
+│   ├── src/main/resources/     # Perfiles application.yml (dev / prod) y migraciones Flyway (V1__esquema_inicial.sql)
+│   ├── src/test/java/          # Pruebas de integración y LocalEmbeddedApplication (PostgreSQL embebido)
+│   ├── Dockerfile              # Build multi-stage con Java 21 para Render
+│   ├── entrypoint.sh           # Inicialización de perfil prod y formato JDBC para Render
+│   └── pom.xml                 # Dependencias Maven (compatible con Java 17 y 21)
+└── README.md
 ```
 
 ---
 
-## 👥 Equipo y Distribución de Responsabilidades (Gitflow)
+## 🚀 Módulos Implementados
 
-El desarrollo del frontend y la plataforma sigue una estrategia colaborativa sin conflictos de merge:
-
-| Desarrollador | Módulo Asignado | Carpeta de Trabajo | Rama de Feature |
-|---|---|---|---|
-| **Dev 1 (Líder)** | Estructura Base, Core, Auth, Layout, Backend | `sobracero-frontend/src/app/core/`, `layout/`, `auth/` | `main` y `develop` |
-| **Dev 2** | Landing pública, Impacto público y 404 | `sobracero-frontend/src/app/features/landing/` | `feature/parte-2-landing` |
-| **Dev 3** | Consumidor (Ofertas cercanas, Mapa, Pago y Reservas) | `sobracero-frontend/src/app/features/consumidor/` | `feature/parte-3-consumidor` |
-| **Dev 4** | Comercio (Publicar oferta, Canje con código y Donaciones) | `sobracero-frontend/src/app/features/comercio/` | `feature/parte-4-comercio` |
-| **Dev 5** | Organización social (Donaciones, Recojos y Ley 30498) | `sobracero-frontend/src/app/features/organizacion/` | `feature/parte-5-organizacion` |
-| **Dev 6** | Administración e Impacto (Validaciones, Reportes CSV y Predicción) | `sobracero-frontend/src/app/features/admin/`, `impacto/` | `feature/parte-6-admin-impacto` |
-
----
-
-## 🔄 Flujo de Trabajo para el Equipo
-
-1. **Clonar el repositorio:**
-   ```bash
-   git clone https://github.com/DiegoA-TorresA/SobraCero.git
-   cd SobraCero
-   ```
-2. **Crear tu rama de trabajo desde `develop`:**
-   ```bash
-   git checkout develop
-   git pull origin develop
-   git checkout -b feature/parte-N-...
-   ```
-3. **Pegar tu carpeta `src`:** Reemplaza únicamente tu subcarpeta en `sobracero-frontend/src/app/features/<tu-modulo>`.
-4. **Hacer commit y push:**
-   ```bash
-   git add sobracero-frontend/src/app/features/<tu-modulo>
-   git commit -m "feat(<modulo>): descripcion de tu entrega"
-   git push -u origin feature/parte-N-...
-   ```
-5. **Abrir Pull Request:** Hacia la rama **`develop`**.
+| Módulo | Historias de Usuario |
+|---|---|
+| Autenticación JWT y roles (`CONSUMIDOR`, `COMERCIO`, `ORGANIZACION`, `ADMINISTRADOR`) | US18 |
+| Ofertas con ventana de recojo y búsqueda geolocalizada (Haversine) | US02, US03, US06, US07 |
+| Reservas, pasarela de pago (sandbox), código único y canje | US08, US09 |
+| Recordatorios y expiración automática de reservas (tareas programadas) | US10 |
+| Derivación automática a donación, aceptar/rechazar y entrega con código | US04, US11, US12, US14 |
+| Registro de donaciones recibidas (Ley 30498) | US13 |
+| Validación de comercios/organizaciones y calificación SUNAT | US18, US19 |
+| Métricas de impacto ambiental, reporte CSV y distintivo | US05, US16, US17, US20 |
+| Predicción de excedentes por categoría (Plan Premium) | US01, US15 |
+| Notificaciones in-app | US10, US11 |
 
 ---
 
-## 🚀 Cómo Ejecutar en Local
+## 💻 Ejecución en Local
 
-### 1. Backend (`sobracero-backend`)
-* Requiere Java 21+ instalado.
-* **Opción rápida (con PostgreSQL embebido y datos demo, sin configurar nada):**
-  ```bash
-  cd sobracero-backend
-  ./mvnw test-compile "exec:java" "-Dexec.mainClass=pe.upc.sobracero.LocalEmbeddedApplication" "-Dexec.classpathScope=test"
-  ```
-* La API y la documentación Swagger estarán disponibles en:  
-  `http://localhost:8080/swagger-ui/index.html`
+### Requisitos
+* **Java 17** o **Java 21** instalado.
 
-### 2. Frontend (`sobracero-frontend`)
-* Requiere Node.js 22 LTS o 24.
-* **Ejecutar:**
-  ```bash
-  cd sobracero-frontend
-  npm install
-  npm start
-  ```
-* Se abrirá en el navegador en:  
-  `http://localhost:4200`
+### Opción A — Sin instalar PostgreSQL (Recomendada)
+Levanta automáticamente un PostgreSQL embebido con migraciones Flyway y datos de demostración:
+```bash
+cd sobracero-backend
+./mvnw test-compile "exec:java" "-Dexec.mainClass=pe.upc.sobracero.LocalEmbeddedApplication" "-Dexec.classpathScope=test"
+```
+
+### Opción B — Con PostgreSQL local (`localhost:5432/sobracero`)
+```bash
+cd sobracero-backend
+./mvnw spring-boot:run
+```
+
+* API disponible en: `http://localhost:8080`
+* Swagger local: `http://localhost:8080/swagger-ui/index.html`
 
 ---
 
-## 🔑 Cuentas de Demostración
+## 🔑 Credenciales Demo (Perfil `dev` y `SEED_DEMO=true`)
 
-* **Consumidor:** `consumidor@demo.pe` | Clave: `Demo1234`
-* **Comercio:** `comercio1@demo.pe` | Clave: `Demo1234`
-* **Organización:** `ong1@demo.pe` | Clave: `Demo1234`
-* **Administrador:** `admin@sobracero.pe` | Clave: `Admin1234`
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Administrador | `admin@sobracero.pe` | `Admin1234` |
+| Consumidor | `consumidor@demo.pe` | `Demo1234` |
+| Comercio (Premium) | `comercio1@demo.pe` | `Demo1234` |
+| Organización Social | `ong1@demo.pe` | `Demo1234` |
