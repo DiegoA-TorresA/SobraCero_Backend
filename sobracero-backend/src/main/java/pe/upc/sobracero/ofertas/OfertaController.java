@@ -34,8 +34,8 @@ public class OfertaController {
     private final Clock reloj;
 
     public record CrearOfertaRequest(
-            @NotBlank(message = "Escribe el nombre del producto") String titulo,
-            String descripcion,
+            @NotBlank(message = "Escribe el nombre del producto") @Size(max = 100, message = "El nombre del producto no puede superar los 100 caracteres") String titulo,
+            @Size(max = 255, message = "La descripción no puede superar los 255 caracteres") String descripcion,
             @NotBlank(message = "Selecciona una categoría") String categoria,
             @Min(value = 1, message = "La cantidad debe ser al menos 1") int cantidad,
             @DecimalMin(value = "0.01", message = "Indica el peso por unidad (kg)") BigDecimal pesoUnitarioKg,
