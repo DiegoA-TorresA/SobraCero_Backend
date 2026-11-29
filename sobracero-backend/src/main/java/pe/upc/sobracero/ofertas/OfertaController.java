@@ -72,6 +72,10 @@ public class OfertaController {
         if (req.precioDescuento().compareTo(req.precioOriginal()) >= 0) {
             throw ExcepcionApi.solicitudInvalida("El precio con descuento debe ser menor al precio original");
         }
+        
+        if (req.venceEl().isBefore(LocalDate.now(reloj))) {
+            throw ExcepcionApi.solicitudInvalida("La fecha de vencimiento no puede ser anterior a hoy");
+        }
         Oferta o = new Oferta();
         o.setComercioId(comercio.getId());
         o.setTitulo(req.titulo().trim());
